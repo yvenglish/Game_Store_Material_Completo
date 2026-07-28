@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Store — Missão: Gerente de Estoque</title>
+  <style>
+    :root{
+      --navy:#071a34;
+      --navy-2:#0d2b52;
+      --red:#e53935;
+      --red-dark:#bd2623;
+      --white:#ffffff;
+      --paper:#f4f7fb;
+      --ink:#132238;
+      --muted:#65758a;
+      --line:#dbe4ef;
+      --green:#107c41;
+      --gold:#f4b942;
+      --shadow:0 18px 45px rgba(7,26,52,.14);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 90% 10%, rgba(229,57,53,.10), transparent 22rem),
+        linear-gradient(180deg,#f8fafc 0%,#eef3f8 100%);
+      line-height:1.55;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:20;
+      background:rgba(7,26,52,.96);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.12);
+    }
+
+    .nav{
+      max-width:1180px;
+      margin:auto;
+      padding:14px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:24px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:#fff;
+      text-decoration:none;
+      min-width:0;
+    }
+
+    .brand-symbol{
+      width:46px;height:46px;border-radius:14px;
+      background:var(--red);
+      display:grid;place-items:center;
+      font-size:25px;
+      box-shadow:0 8px 18px rgba(229,57,53,.28);
+    }
+
+    .brand strong{
+      display:block;
+      font-size:20px;
+      letter-spacing:.08em;
+      line-height:1;
+    }
+
+    .brand small{
+      display:block;
+      margin-top:4px;
+      font-size:10px;
+      letter-spacing:.09em;
+      text-transform:uppercase;
+      color:#c7d3e3;
+      white-space:nowrap;
+    }
+
+    .nav-links{display:flex;gap:18px;align-items:center}
+    .nav-links a{
+      color:#dce6f3;
+      text-decoration:none;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .download-mini{
+      padding:10px 16px;
+      border-radius:12px;
+      background:var(--red);
+      color:#fff!important;
+    }
+
+    .hero{
+      max-width:1180px;
+      margin:auto;
+      padding:76px 22px 46px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:48px;
+      align-items:center;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:#eaf0f7;
+      color:var(--navy-2);
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+    h1{
+      margin:18px 0 18px;
+      color:var(--navy);
+      font-size:clamp(42px,6vw,74px);
+      line-height:.98;
+      letter-spacing:-.045em;
+    }
+
+    h1 span{color:var(--red)}
+    .lead{
+      max-width:680px;
+      font-size:19px;
+      color:#516176;
+    }
+
+    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:15px 21px;
+      border-radius:14px;
+      text-decoration:none;
+      font-weight:900;
+      border:1px solid transparent;
+      transition:.2s ease;
+      cursor:pointer;
+    }
+
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{
+      background:var(--green);
+      color:#fff;
+      box-shadow:0 12px 26px rgba(16,124,65,.25);
+    }
+    .btn-secondary{
+      background:#fff;
+      color:var(--navy);
+      border-color:var(--line);
+    }
+
+    .hero-card{
+      background:var(--navy);
+      color:#fff;
+      border-radius:30px;
+      padding:30px;
+      min-height:430px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .hero-card:before{
+      content:"";
+      position:absolute;
+      width:270px;height:270px;border-radius:50%;
+      background:var(--red);
+      right:-115px;top:-110px;
+      opacity:.95;
+    }
+
+    .hero-card:after{
+      content:"";
+      position:absolute;
+      width:210px;height:210px;border-radius:50%;
+      border:34px solid rgba(255,255,255,.07);
+      left:-105px;bottom:-105px;
+    }
+
+    .excel-window{
+      position:relative;
+      z-index:1;
+      background:#fff;
+      color:#26374a;
+      border-radius:18px;
+      overflow:hidden;
+      margin-top:22px;
+      transform:rotate(-1deg);
+      box-shadow:0 16px 40px rgba(0,0,0,.22);
+    }
+
+    .excel-top{
+      background:var(--green);
+      color:#fff;
+      padding:10px 14px;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .sheet{padding:10px}
+    .row{
+      display:grid;
+      grid-template-columns:1.45fr .8fr .8fr .8fr;
+      gap:3px;
+      margin-bottom:3px;
+    }
+    .cell{
+      min-height:25px;
+      background:#eef3f4;
+      padding:5px 7px;
+      font-size:9px;
+      border:1px solid #d7e1e2;
+    }
+    .row.head .cell{background:#dbeee4;font-weight:900}
+    .cell.alert{background:#ffd8d6;color:#a6201c;font-weight:800}
+
+    main{max-width:1180px;margin:auto;padding:10px 22px 80px}
+    .section{margin-top:34px}
+    .section-head{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:18px;
+    }
+    .section-head h2{
+      margin:0;
+      color:var(--navy);
+      font-size:32px;
+      letter-spacing:-.03em;
+    }
+    .section-head p{margin:0;color:var(--muted);max-width:570px}
+
+    .mission-banner{
+      background:linear-gradient(135deg,var(--navy),var(--navy-2));
+      color:#fff;
+      border-radius:var(--radius);
+      padding:24px 26px;
+      display:flex;
+      align-items:center;
+      gap:20px;
+      box-shadow:var(--shadow);
+    }
+    .mission-icon{
+      width:66px;height:66px;border-radius:18px;
+      background:var(--red);
+      display:grid;place-items:center;
+      font-size:34px;
+      flex:0 0 auto;
+    }
+    .mission-banner h2{margin:0 0 5px;font-size:25px}
+    .mission-banner p{margin:0;color:#d7e2ef}
+
+    .parts{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+
+    .part{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:0 8px 22px rgba(7,26,52,.06);
+    }
+
+    .part-number{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:var(--red);
+      font-size:12px;
+      font-weight:950;
+      letter-spacing:.09em;
+      text-transform:uppercase;
+    }
+
+    .part h3{
+      margin:7px 0 16px;
+      color:var(--navy);
+      font-size:22px;
+    }
+
+    .task{
+      border-top:1px solid var(--line);
+      padding:14px 0 0;
+      margin-top:14px;
+    }
+
+    .task:first-of-type{border-top:0;margin-top:0;padding-top:0}
+    .task-title{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      font-weight:900;
+      color:#24374d;
+    }
+    .task-title b{
+      width:28px;height:28px;border-radius:9px;
+      display:grid;place-items:center;
+      background:#edf2f7;
+      color:var(--navy);
+      flex:0 0 auto;
+      font-size:13px;
+    }
+    .task p{margin:7px 0 0 38px;color:var(--muted);font-size:14px}
+    .formula{
+      margin:10px 0 0 38px;
+      padding:10px 12px;
+      border-radius:10px;
+      background:#eef8f2;
+      border-left:4px solid var(--green);
+      font-family:Consolas,monospace;
+      font-size:13px;
+      color:#155e36;
+      font-weight:800;
+    }
+
+    .wide{grid-column:1/-1}
+    .stats-grid,.chart-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+    .mini-card{
+      padding:15px;
+      border-radius:15px;
+      background:#f5f8fb;
+      border:1px solid var(--line);
+      font-weight:800;
+      color:#35495f;
+      min-height:78px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .download-panel{
+      margin-top:42px;
+      border-radius:28px;
+      padding:34px;
+      background:#fff;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:24px;
+      align-items:center;
+    }
+    .download-panel h2{margin:0;color:var(--navy);font-size:30px}
+    .download-panel p{margin:8px 0 0;color:var(--muted)}
+    .file-meta{
+      margin-top:15px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .tag{
+      padding:7px 10px;
+      border-radius:999px;
+      background:#eef3f8;
+      font-size:12px;
+      font-weight:800;
+      color:#42556c;
+    }
+
+    footer{
+      background:var(--navy);
+      color:#cbd7e5;
+      text-align:center;
+      padding:30px 20px;
+      font-size:13px;
+    }
+
+    @media(max-width:850px){
+      .hero{grid-template-columns:1fr;padding-top:45px}
+      .nav-links a:not(.download-mini){display:none}
+      .parts{grid-template-columns:1fr}
+      .wide{grid-column:auto}
+      .stats-grid,.chart-grid{grid-template-columns:1fr}
+      .download-panel{grid-template-columns:1fr}
+      .download-panel .btn{width:100%}
+      .brand small{white-space:normal}
+    }
+
+    @media print{
+      .topbar,.hero-actions,.download-panel{display:none!important}
+      body{background:#fff}
+      .hero{padding-top:20px}
+      .part,.hero-card,.mission-banner{box-shadow:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <a class="brand" href="#">
+        <span class="brand-symbol">🚀</span>
+        <span>
+          <strong>DECOLE</strong>
+          <small>Cursos Profissionalizantes e Idiomas</small>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#missao">Missão</a>
+        <a href="#tarefas">Tarefas</a>
+        <a href="#download" class="download-mini">Baixar material</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Excel • Projeto prático</span>
+      <h1>🕹️ Game <span>Store</span></h1>
+      <p class="lead"><strong>Missão: Gerente de Estoque.</strong> Você foi contratado para organizar o estoque de uma loja de jogos. Aplique fórmulas, funções, filtros, formatação condicional e gráficos em uma planilha profissional.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="Game_Store_Controle_de_Estoque.xlsx" download>⬇ Baixar material</a>
+        <a class="btn btn-secondary" href="#tarefas">Ver todas as tarefas</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div style="position:relative;z-index:1">
+        <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9c9dc;font-weight:900">Painel da missão</div>
+        <div style="font-size:28px;font-weight:950;margin-top:5px">Controle de Estoque</div>
+        <div style="color:#c8d7e8;margin-top:5px">Transforme dados em decisões.</div>
+      </div>
+      <div class="excel-window">
+        <div class="excel-top">Game Store — Microsoft Excel</div>
+        <div class="sheet">
+          <div class="row head">
+            <div class="cell">Produto</div><div class="cell">Estoque</div><div class="cell">Preço</div><div class="cell">Situação</div>
+          </div>
+          <div class="row"><div class="cell">The Legend of Zelda</div><div class="cell">18</div><div class="cell">R$ 349,90</div><div class="cell">OK</div></div>
+          <div class="row"><div class="cell">Final Fantasy VII</div><div class="cell">7</div><div class="cell">R$ 299,90</div><div class="cell alert">Comprar</div></div>
+          <div class="row"><div class="cell">Mario Kart</div><div class="cell">24</div><div class="cell">R$ 329,90</div><div class="cell">OK</div></div>
+          <div class="row"><div class="cell">Elden Ring</div><div class="cell">5</div><div class="cell">R$ 279,90</div><div class="cell alert">Comprar</div></div>
+          <div class="row"><div class="cell">Spider-Man 2</div><div class="cell">13</div><div class="cell">R$ 349,90</div><div class="cell">OK</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="missao" class="mission-banner">
+      <div class="mission-icon">🎯</div>
+      <div>
+        <h2>Sua missão</h2>
+        <p>Organizar os dados, calcular valores e lucros, identificar reposições necessárias e apresentar as informações em gráficos claros.</p>
+      </div>
+    </section>
+
+    <section id="tarefas" class="section">
+      <div class="section-head">
+        <div><span class="eyebrow">Roteiro de execução</span><h2>Etapas do projeto</h2></div>
+        <p>Realize as partes na ordem indicada. Salve o arquivo regularmente durante a atividade.</p>
+      </div>
+
+      <div class="parts">
+        <article class="part">
+          <span class="part-number">Parte 1</span>
+          <h3>Fórmulas básicas</h3>
+          <div class="task">
+            <div class="task-title"><b>1</b><span>Valor Total</span></div>
+            <p>Crie uma coluna chamada <strong>Valor Total</strong> e multiplique o estoque atual pelo valor unitário.</p>
+            <div class="formula">Estoque Atual × Valor Unitário</div>
+          </div>
+          <div class="task">
+            <div class="task-title"><b>2</b><span>Valor Total do Estoque</span></div>
+            <p>Abaixo da tabela, some o valor total de todos os produtos da loja.</p>
+          </div>
+        </article>
+
+        <article class="part">
+          <span class="part-number">Parte 2</span>
+          <h3>Reajuste de preços</h3>
+          <div class="task">
+            <div class="task-title"><b>3</b><span>Novo Preço</span></div>
+            <p>Aumente todos os preços em <strong>30%</strong> e registre o resultado em uma nova coluna.</p>
+            <div class="formula">Valor Unitário × 1,30</div>
+          </div>
+          <div class="task">
+            <div class="task-title"><b>4</b><span>Lucro por Unidade</span></div>
+            <p>Calcule a diferença entre o novo preço e o valor unitário.</p>
+          </div>
+          <div class="task">
+            <div class="task-title"><b>5</b><span>Lucro Total do Estoque</span></div>
+            <p>Multiplique o lucro por unidade pela quantidade disponível.</p>
+          </div>
+          <div class="task">
+            <div class="task-title"><b>6</b><span>Lucro Total da Loja</span></div>
+            <p>Some o lucro total de todos os produtos.</p>
+          </div>
+        </article>
+
+        <article class="part">
+          <span class="part-number">Parte 3</span>
+          <h3>Controle de estoque</h3>
+          <div class="task">
+            <div class="task-title"><b>7</b><span>Situação</span></div>
+            <p>Crie uma coluna chamada <strong>Situação</strong>. Exiba “Comprar” quando o estoque atual estiver abaixo do mínimo; caso contrário, exiba “OK”.</p>
+            <div class="formula">SE(Estoque Atual &lt; Estoque Mínimo; "Comprar"; "OK")</div>
+          </div>
+          <div class="task">
+            <div class="task-title"><b>8</b><span>Formatação Condicional</span></div>
+            <p>Destaque em vermelho os produtos cujo estoque atual esteja abaixo do estoque mínimo.</p>
+          </div>
+        </article>
+
+        <article class="part">
+          <span class="part-number">Parte 4</span>
+          <h3>Estatísticas</h3>
+          <p style="color:var(--muted);margin-top:-6px">Use funções do Excel para descobrir:</p>
+          <div class="stats-grid">
+            <div class="mini-card">💰 Produto mais caro</div>
+            <div class="mini-card">🏷️ Produto mais barato</div>
+            <div class="mini-card">📊 Média dos preços</div>
+            <div class="mini-card">📦 Média do estoque</div>
+            <div class="mini-card">🔢 Quantidade de produtos</div>
+          </div>
+        </article>
+
+        <article class="part wide">
+          <span class="part-number">Parte 5</span>
+          <h3>Pesquisa com filtros</h3>
+          <div class="stats-grid">
+            <div class="mini-card">🎮 Jogos da Nintendo</div>
+            <div class="mini-card">🕹️ Jogos da plataforma PS5</div>
+            <div class="mini-card">🧙 Jogos da categoria RPG</div>
+            <div class="mini-card">🚨 Produtos que precisam ser comprados</div>
+          </div>
+        </article>
+
+        <article class="part wide">
+          <span class="part-number">Parte 6</span>
+          <h3>Gráficos</h3>
+          <div class="chart-grid">
+            <div class="mini-card">📊 Colunas<br>Estoque Atual × Estoque Mínimo</div>
+            <div class="mini-card">🥧 Pizza<br>Quantidade por plataforma</div>
+            <div class="mini-card">📈 Barras<br>Os 10 jogos mais caros</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="download" class="download-panel">
+      <div>
+        <span class="eyebrow">Arquivo da atividade</span>
+        <h2>Baixe a planilha da Game Store</h2>
+        <p>Abra o arquivo no Microsoft Excel e complete todas as etapas descritas nesta página.</p>
+        <div class="file-meta">
+          <span class="tag">Formato .xlsx</span>
+          <span class="tag">50+ produtos</span>
+          <span class="tag">Projeto prático</span>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="Game_Store_Controle_de_Estoque.xlsx" download>⬇ Baixar material</a>
+    </section>
+  </main>
+
+  <footer>
+    <strong>DECOLE</strong> — Cursos Profissionalizantes e Idiomas<br>
+    Projeto prático de Excel • Missão: Gerente de Estoque
+  </footer>
+</body>
+</html>
